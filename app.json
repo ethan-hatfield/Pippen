@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Planning with Pippen",
+    "slug": "planning-with-pippen",
+    "scheme": "pippen",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "backgroundColor": "#0B1F3A"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.pippen.planningwithpippen"
+    },
+    "android": {
+      "package": "com.pippen.planningwithpippen",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B1F3A"
+      }
+    },
+    "extra": {
+      "stravaClientId": "SET_ME_IN_ENV",
+      "supabaseUrl": "SET_ME_IN_ENV",
+      "supabaseAnonKey": "SET_ME_IN_ENV"
+    }
+  }
+}
