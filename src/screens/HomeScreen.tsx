@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, RefreshControl } from 'react-native';
 import { colors } from '../theme/colors';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../lib/AuthContext';
 
 interface RunRow {
   id: string;
@@ -21,16 +22,21 @@ function formatPace(distanceMiles: number, durationSeconds: number): string {
 }
 
 export default function HomeScreen() {
+  const { session } = useAuth();
+  const userId = session?.user.id;
   const [runs, setRuns] = useState<RunRow[]>([]);
   const [weeklyMiles, setWeeklyMiles] = useState(0);
   const [loading, setLoading] = useState(true);
 
   async function loadRuns() {
+    if (!userId) return;
     setLoading(true);
     const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
     const { data, error } = await supabase
       .from('runs')
       .select('*')
+      // Friends' runs are readable too (see RLS), so keep this card to your own.
+      .eq('user_id', userId)
       .gte('started_at', weekAgo)
       .order('started_at', { ascending: false });
 
@@ -43,7 +49,7 @@ export default function HomeScreen() {
 
   useEffect(() => {
     loadRuns();
-  }, []);
+  }, [userId]);
 
   return (
     <View style={styles.container}>

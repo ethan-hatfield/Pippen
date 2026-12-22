@@ -2,8 +2,18 @@ import React from 'react';
 import { View, Text, Button, StyleSheet, Alert } from 'react-native';
 import { colors } from '../theme/colors';
 import { connectStrava } from '../lib/strava';
+import { useAuth } from '../lib/AuthContext';
 
 export default function ProfileScreen() {
+  const { displayName, session, signOut } = useAuth();
+
+  function confirmSignOut() {
+    Alert.alert('Sign out?', 'You can sign back in any time.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign out', style: 'destructive', onPress: () => signOut() },
+    ]);
+  }
+
   async function handleConnectStrava() {
     const result = await connectStrava();
     if (result) {
@@ -18,8 +28,8 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Planning with Pippen</Text>
-      <Text style={styles.subtitle}>Your running coach & training log</Text>
+      <Text style={styles.title}>{displayName ?? 'Planning with Pippen'}</Text>
+      <Text style={styles.subtitle}>{session?.user.email ?? 'Your running coach & training log'}</Text>
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Strava</Text>
@@ -28,6 +38,10 @@ export default function ProfileScreen() {
           hand.
         </Text>
         <Button title="Connect Strava" color={colors.forestGreen} onPress={handleConnectStrava} />
+      </View>
+
+      <View style={[styles.card, styles.spaced]}>
+        <Button title="Sign out" color={colors.danger} onPress={confirmSignOut} />
       </View>
     </View>
   );
@@ -47,4 +61,5 @@ const styles = StyleSheet.create({
   },
   cardTitle: { fontWeight: '700', color: colors.textPrimary, fontSize: 16 },
   cardBody: { color: colors.textSecondary },
+  spaced: { marginTop: 16 },
 });

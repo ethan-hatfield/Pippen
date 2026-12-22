@@ -9,11 +9,43 @@ create table profiles (
   display_name text not null,
   avatar_url text,
   strava_athlete_id bigint unique,
-  strava_access_token text,
-  strava_refresh_token text,
-  strava_token_expires_at timestamptz,
   created_at timestamptz not null default now()
 );
+
+-- Strava OAuth tokens live in their own table, NOT on profiles: profiles
+-- are readable by every signed-in user, and these tokens would let anyone
+-- read someone else's Strava data. RLS is on with no policies, so only the
+-- service role (the future Strava Edge Function) can read or write them.
+create table strava_tokens (
+  user_id uuid primary key references profiles (id) on delete cascade,
+  access_token text not null,
+  refresh_token text not null,
+  expires_at timestamptz not null,
+  updated_at timestamptz not null default now()
+);
+
+-- Create a profiles row automatically when someone signs up. The app sends
+-- the display name as user metadata (see src/lib/AuthContext.tsx); fall back
+-- to the part of the email before the @.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = ''
+as $$
+begin
+  insert into public.profiles (id, display_name)
+  values (
+    new.id,
+    left(coalesce(nullif(trim(new.raw_user_meta_data ->> 'display_name'), ''),
+                  split_part(new.email, '@', 1)), 40)
+  );
+  return new;
+end;
+$$;
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
 
 -- Friend connections (simple mutual-follow model to start — swap for a
 -- request/accept flow later if you want gated visibility).
@@ -54,12 +86,13 @@ create table training_plans (
 -- Row Level Security: everyone can see friends' runs/plans, but only the
 -- owner can write their own data.
 alter table profiles enable row level security;
+alter table strava_tokens enable row level security; -- no policies on purpose
 alter table friendships enable row level security;
 alter table runs enable row level security;
 alter table training_plans enable row level security;
 
-create policy "profiles are viewable by everyone" on profiles
-  for select using (true);
+create policy "profiles are viewable by signed-in users" on profiles
+  for select to authenticated using (true);
 create policy "users manage their own profile" on profiles
   for update using (auth.uid() = id);
 

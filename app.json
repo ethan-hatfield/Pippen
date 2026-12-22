@@ -24,6 +24,9 @@
       "stravaClientId": "SET_ME_IN_ENV",
       "supabaseUrl": "SET_ME_IN_ENV",
       "supabaseAnonKey": "SET_ME_IN_ENV"
-    }
+    },
+    "plugins": [
+      "expo-asset"
+    ]
   }
 }
