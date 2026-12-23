@@ -22,8 +22,8 @@
     },
     "extra": {
       "stravaClientId": "SET_ME_IN_ENV",
-      "supabaseUrl": "SET_ME_IN_ENV",
-      "supabaseAnonKey": "SET_ME_IN_ENV"
+      "supabaseUrl": "https://github.com/ethan-hatfield/Pippen/edit/sign-in/app.json",
+      "supabaseAnonKey": "sb_publishable_GBwQ29ZoLFjJOpYc8A-_Mg_PJG32OuS"
     },
     "plugins": [
       "expo-asset"
